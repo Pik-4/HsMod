@@ -355,7 +355,7 @@ namespace HsMod
                 {
                     if (record != null && record.IsNewCard)
                     {
-                        CollectionManager.Get().MarkAllInstancesAsSeen(record.CardId, record.PremiumType);
+                        CollectionManager.Get().MarkAllInstancesAsSeen(record.CardId, record.PremiumType, record.VariantId);
                     }
                 }
             }
@@ -439,20 +439,20 @@ namespace HsMod
             {
                 if (record != null && record.IsCraftable && record.IsRefundable && (record.OwnedCount > 0))    // fixme: 需要强制刷新卡牌数量缓存，无法一次性全部分解。
                 {
-                    CraftingManager.Get().TryGetCardSellValue(record.CardId, record.PremiumType, out int sellValue);
-                    CraftingManager.Get().TryGetCardSellValue(record.CardId, TAG_PREMIUM.NORMAL, out int normalSellValue);
-                    CraftingManager.Get().TryGetCardSellValue(record.CardId, TAG_PREMIUM.GOLDEN, out int goldenSellValue);
+                    CraftingManager.Get().TryGetCardSellValue(record.CardId, record.PremiumType, record.VariantId, out int sellValue);
+                    CraftingManager.Get().TryGetCardSellValue(record.CardId, TAG_PREMIUM.NORMAL, record.VariantId, out int normalSellValue);
+                    CraftingManager.Get().TryGetCardSellValue(record.CardId, TAG_PREMIUM.GOLDEN, record.VariantId, out int goldenSellValue);
 
-                    CraftingManager.Get().TryGetCardBuyValue(record.CardId, record.PremiumType, out int buyValue);
-                    CraftingManager.Get().TryGetCardBuyValue(record.CardId, TAG_PREMIUM.NORMAL, out int normalBuyValue);
-                    CraftingManager.Get().TryGetCardBuyValue(record.CardId, TAG_PREMIUM.GOLDEN, out int goldenBuyValue);
+                    CraftingManager.Get().TryGetCardBuyValue(record.CardId, record.PremiumType, record.VariantId, out int buyValue);
+                    CraftingManager.Get().TryGetCardBuyValue(record.CardId, TAG_PREMIUM.NORMAL, record.VariantId, out int normalBuyValue);
+                    CraftingManager.Get().TryGetCardBuyValue(record.CardId, TAG_PREMIUM.GOLDEN, record.VariantId, out int goldenBuyValue);
 
                     if ((sellValue != buyValue) || (normalBuyValue != normalSellValue) || (goldenBuyValue != goldenSellValue)) continue;
 
-                    int numNormalCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardId, TAG_PREMIUM.NORMAL);
-                    int numGoldenCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardId, TAG_PREMIUM.GOLDEN);
-                    int numSignatureCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardId, TAG_PREMIUM.SIGNATURE);
-                    int numDiamondCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardId, TAG_PREMIUM.DIAMOND);
+                    int numNormalCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardId, TAG_PREMIUM.NORMAL, record.VariantId);
+                    int numGoldenCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardId, TAG_PREMIUM.GOLDEN, record.VariantId);
+                    int numSignatureCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardId, TAG_PREMIUM.SIGNATURE, record.VariantId);
+                    int numDiamondCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardId, TAG_PREMIUM.DIAMOND, record.VariantId);
 
                     if (!pendingClientTransactionMaps.ContainsKey(record.CardId))
                     {
@@ -483,15 +483,15 @@ namespace HsMod
             foreach (var record in pendingClientTransactionMaps.Values)
             {
                 if (record == null) continue;
-                int numNormalCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardID, TAG_PREMIUM.NORMAL);
-                int numGoldenCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardID, TAG_PREMIUM.GOLDEN);
-                int numSignatureCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardID, TAG_PREMIUM.SIGNATURE);
-                int numDiamondCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardID, TAG_PREMIUM.DIAMOND);
+                int numNormalCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardID, TAG_PREMIUM.NORMAL, record.VariantID);
+                int numGoldenCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardID, TAG_PREMIUM.GOLDEN, record.VariantID);
+                int numSignatureCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardID, TAG_PREMIUM.SIGNATURE, record.VariantID);
+                int numDiamondCopiesInCollection = CollectionManager.Get().GetNumCopiesInCollection(record.CardID, TAG_PREMIUM.DIAMOND, record.VariantID);
 
                 int normalSells = record.NormalDisenchantCount;
                 int goldenSells = record.GoldenDisenchantCount;
-                CraftingManager.Get().TryGetCardSellValue(record.CardID, TAG_PREMIUM.NORMAL, out int normalSellValue);
-                CraftingManager.Get().TryGetCardSellValue(record.CardID, TAG_PREMIUM.GOLDEN, out int goldenSellValue);
+                CraftingManager.Get().TryGetCardSellValue(record.CardID, TAG_PREMIUM.NORMAL, record.VariantID, out int normalSellValue);
+                CraftingManager.Get().TryGetCardSellValue(record.CardID, TAG_PREMIUM.GOLDEN, record.VariantID, out int goldenSellValue);
                 int sellValue = -(normalSellValue * normalSells + goldenSellValue * goldenSells);
                 totalSell += -sellValue;
                 network.CraftingTransaction(record, sellValue, numNormalCopiesInCollection, numGoldenCopiesInCollection, numSignatureCopiesInCollection, numDiamondCopiesInCollection);
@@ -823,7 +823,7 @@ namespace HsMod
                             if (!bundle.TryGetBundlePrice(CurrencyType.GOLD, out _))
                             {
                                 Utils.MyLogger(LogLevel.Info, $"Found {bundle?.Title}.");
-                                StoreManager.Get().StartStoreBuy(new BuyPmtProductEventArgs(bundle, CurrencyType.GOLD, 1));
+                                StoreManager.Get().StartStoreBuy(new BuyProductEventArgs(bundle, CurrencyType.GOLD, 1));
                                 UIStatus.Get().AddInfo(LocalizationManager.GetLangValue("info.waitPurchase"), 60);
                                 return;
                             }
@@ -836,7 +836,7 @@ namespace HsMod
                                 //if (bundle.Id.Value == 1914499)
                                 //{
                                 //    Utils.MyLogger(LogLevel.Info, $"found.");
-                                //    StoreManager.Get().StartStoreBuy(new BuyPmtProductEventArgs(bundle, CurrencyType.GOLD, 1));
+                                //    StoreManager.Get().StartStoreBuy(new BuyProductEventArgs(bundle, CurrencyType.GOLD, 1));
                                 //    UIStatus.Get().AddInfo("请等待购买完成，如果UI卡住，请重进游戏。", 60);
                                 //    return;
                                 //}
@@ -851,7 +851,7 @@ namespace HsMod
                                 if (totalPrice == 0)
                                 {
                                     Utils.MyLogger(LogLevel.Warning, $"{t.ToString()}[true] id={bundle?.Id} title={bundle?.Title} price=0!!!");
-                                    //StoreManager.Get().StartStoreBuy(new BuyPmtProductEventArgs(bundle, pt, 1));
+                                    //StoreManager.Get().StartStoreBuy(new BuyProductEventArgs(bundle, pt, 1));
                                 }
 
                             }
@@ -883,7 +883,7 @@ namespace HsMod
                                     //if (bundle.Id.Value == 1851720)
                                     //{
                                     //    Utils.MyLogger(LogLevel.Info, $"Found {bundle?.Title}.");
-                                    //    StoreManager.Get().StartStoreBuy(new BuyPmtProductEventArgs(bundle, CurrencyType.GOLD, 1));
+                                    //    StoreManager.Get().StartStoreBuy(new BuyProductEventArgs(bundle, CurrencyType.GOLD, 1));
                                     //    UIStatus.Get().AddInfo("请等待购买完成，如果UI卡住，请重进游戏。", 60);
                                     //    return;
                                     //}
@@ -891,7 +891,7 @@ namespace HsMod
                                     //continue;
                                     //
                                     Utils.MyLogger(LogLevel.Info, $"Found {bundle?.Title}.");
-                                    StoreManager.Get().StartStoreBuy(new BuyPmtProductEventArgs(bundle, (CurrencyType)(targetFrameRate.Value - 180), 1));
+                                    StoreManager.Get().StartStoreBuy(new BuyProductEventArgs(bundle, (CurrencyType)(targetFrameRate.Value - 180), 1));
                                     UIStatus.Get().AddInfo(LocalizationManager.GetLangValue("info.waitPurchase"), 60);
                                     return;
                                 }
@@ -912,7 +912,7 @@ namespace HsMod
                             //        if (totalPrice == 0)
                             //        {
                             //            Utils.MyLogger(LogLevel.Warning, $"{t.ToString()}[true] id={bundle?.Id} title={bundle?.Title} price=0!!!");
-                            //            //StoreManager.Get().StartStoreBuy(new BuyPmtProductEventArgs(gz, pt, 1));
+                            //            //StoreManager.Get().StartStoreBuy(new BuyProductEventArgs(gz, pt, 1));
                             //        }
                             //    }
                             //}

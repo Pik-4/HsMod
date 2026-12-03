@@ -1,6 +1,6 @@
-﻿using System;
-using BepInEx.Logging;
+﻿using BepInEx.Logging;
 using HarmonyLib;
+using System;
 using UnityEngine;
 using static HsMod.PluginConfig;
 
@@ -21,7 +21,7 @@ namespace HsMod
                     {
                         return true;
                     }
-                    
+
                     string cardIdInit = __instance?.GetEntity()?.GetCardId() ?? __instance?.GetEntityDef()?.GetCardId();
                     if (string.IsNullOrEmpty(cardIdInit))
                     {

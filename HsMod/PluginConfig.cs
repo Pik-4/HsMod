@@ -175,7 +175,7 @@ namespace HsMod
         public static Dictionary<string, string> CacheReplaceCardMap = new Dictionary<string, string>();
         // 卡牌插画mod的缓存，F4时，会清空
         public static Dictionary<string, Texture2D> textureCache;
-        
+
         public static string HsModWebSite;
 
         public static class CommandConfig
